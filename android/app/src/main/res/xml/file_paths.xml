@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="media_cache" path="media_cache/" />
+    <cache-path name="camera_snaps" path="camera_snaps/" />
+    <cache-path name="pending_previews" path="pending_previews/" />
+</paths>

@@ -1,0 +1,84 @@
+#!/usr/bin/python3
+"""Keep stdout for results and read terminal progress from stderr on a private PTY."""
+import fcntl
+import os
+from pathlib import Path
+import pty
+import re
+import select
+import signal
+import socket
+import struct
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import transfers
+
+binary = str(Path.home() / ".cargo/bin/rjs")
+args = [binary, *sys.argv[1:]]
+channel = socket.socket(socket.AF_UNIX)
+try:
+    if set(args) & {"-i", "--info", "--dump-json", "--help", "-h", "-V"}:
+        raise OSError
+    channel.connect(os.environ.get("RJNISH_PROGRESS_SOCKET") or transfers.ADDRESS)
+    if not transfers.same_user(channel):
+        raise OSError
+except OSError:
+    channel.close()
+    os.execv(binary, args)
+
+master, slave = pty.openpty()
+fcntl.ioctl(slave, 0x5414, struct.pack("HHHH", 40, 180, 0, 0))
+proc = subprocess.Popen(args, stderr=slave, start_new_session=True)
+os.close(slave)
+last = -1
+tail = b""
+
+
+def stop(*_):
+    if proc.poll() is None:
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+            proc.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    sys.exit(130)
+
+
+signal.signal(signal.SIGTERM, stop)
+signal.signal(signal.SIGINT, stop)
+try:
+    while True:
+        ready, _, _ = select.select([master, channel] if channel else [master], [], [])
+        if channel in ready:
+            if channel.recv(16).startswith(b"stop"):
+                stop()
+            channel.close()
+            channel = None
+        if master in ready:
+            try:
+                chunk = os.read(master, 16384)
+            except OSError:
+                break
+            if not chunk:
+                break
+            # Avoid flooding model context with terminal redraws.
+            text = re.sub(rb"\x1b\[[0-9;?]*[A-Za-z]", b"", chunk)
+            matches = re.findall(rb"(\d{1,3})%", tail + text)
+            tail = text[-3:]
+            if matches and channel and int(matches[-1]) != last:
+                last = int(matches[-1])
+                try:
+                    channel.sendall(str(last).encode() + b"\n")
+                except OSError:
+                    channel.close()
+                    channel = None
+            if b"\r" not in chunk or proc.poll() is not None:
+                sys.stderr.buffer.write(text)
+                sys.stderr.buffer.flush()
+finally:
+    os.close(master)
+sys.exit(proc.wait())
