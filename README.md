@@ -2,7 +2,44 @@
 
 Use your own Linux assistants from an Android phone. This independent preview of the rjnish app includes chat, attachments, activity, downloads, phone actions and model selection. Each person runs their own copy. There is no shared login or hosted bridge.
 
-## Connect your phone
+## Let your AI agent set up SkyBridge
+
+Copy the entire block below into **Codex, Antigravity or another agent that can run commands on your Linux computer**. The agent handles the computer setup. You sign in privately if needed and pair your own phone.
+
+```text
+Set up SkyBridge on this Linux computer for my Android phone.
+Please do the setup for me and explain any steps I need to take in plain language.
+
+Use the official preview release at
+https://github.com/dashaneka/skybridge-linux-android/releases/tag/v1.0.0
+
+1. Check my Linux distribution, OpenSSL, and either uv or Python 3.11+
+   with venv and pip. Check for Codex CLI and Antigravity CLI (agy).
+   Prefer an installed assistant. If neither is installed, ask which
+   one I want and help install it from its official source.
+2. Download SkyBridgeLinux.zip from that release. Verify its SHA-256
+   against the GitHub release asset digest before extracting it into
+   a new folder under my home directory. Preserve existing installs.
+   Review setup.sh and run sh setup.sh --check as my regular user.
+   Resolve missing dependencies and confirm which assistants were found.
+3. Ask before making system-wide changes. Never run SkyBridge as root,
+   expose it to the public internet, replace an existing pairing, or
+   read or share credentials. Let me handle any sign-in privately.
+4. Start sh setup.sh in a separate interactive terminal visible only
+   to me, without capturing or logging its output. Leave it open.
+   If you cannot do this, give me one command with the correct folder
+   to run myself. Keep the pairing code out of this chat.
+5. Give me the Android download link
+   https://github.com/dashaneka/skybridge-linux-android/releases/download/v1.0.0/SkyBridge.apk
+   Guide me through installing it, joining the same trusted Wi-Fi,
+   entering the computer address and comparing all five groups on
+   both screens. Only if they match, have me enter the temporary
+   code directly on my phone. Never ask me to send it to you.
+6. Help me send a test message from the phone. Tell me how to stop
+   and restart SkyBridge, and clearly flag anything still unverified.
+```
+
+## Set up manually
 
 1. Install and sign in to **Codex CLI** or **Antigravity CLI** on your Linux computer. Make sure you can run it from a terminal. A desktop icon alone isn't sufficient.
 2. Download **SkyBridgeLinux.zip** and extract it. Open a terminal inside the folder containing setup.sh and run `sh setup.sh`. Leave that window open. First launch downloads dependencies.
